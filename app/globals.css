@@ -1016,3 +1016,13 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
 .google-item > div { flex: 1 1 320px; display: flex; flex-direction: column; gap: 3px; }
 .google-item b { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .google-item small { color: var(--muted); font-size: 12.5px; }
+
+/* Painel do cliente no Atendimento: fechar no celular e no tablet (onde ele fica por cima da conversa) */
+.painel-fechar { display: none; }
+.painel-fundo { display: none; }
+@media (max-width: 1280px) {
+  .chat-cliente { overscroll-behavior: contain; }
+  .painel-fechar { display: grid; place-items: center; position: sticky; top: 0; align-self: flex-end; margin: -6px -6px -44px 0; width: 40px; height: 40px; border-radius: 50%; background: var(--panel-2); color: var(--fg); z-index: 2; flex: none; }
+  .painel-fechar:hover { background: var(--line); }
+  :root[data-painel="aberto"] .painel-fundo { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, 0.35); }
+}

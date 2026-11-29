@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AtivarNotificacoes } from "@/components/AtivarNotificacoes";
 import { AtualizarSozinho } from "@/components/AtualizarSozinho";
 import { BotaoAcao } from "@/components/BotaoAcao";
-import { BotaoPainel } from "@/components/BotaoPainel";
+import { BotaoPainel, FecharPainel, FundoPainel } from "@/components/BotaoPainel";
 import { CarregandoLink } from "@/components/CarregandoLink";
 import { MensagemTexto } from "@/components/MensagemTexto";
 import { TranscricaoAudio } from "@/components/TranscricaoAudio";
@@ -407,8 +407,10 @@ export default async function Atendimento({ searchParams }: { searchParams: Prom
           )}
         </section>
 
+        {atual && cliAtual && <FundoPainel />}
         {atual && cliAtual && (
           <aside className="card chat-cliente" aria-label="Painel do cliente">
+            <FecharPainel />
             <div className="painel-cliente-topo">
               <span className="avatar lg" style={{ "--c": corDoNome(cliAtual.nome) } as React.CSSProperties}>{iniciais(cliAtual.nome)}</span>
               <b>{cliAtual.nome}</b>
