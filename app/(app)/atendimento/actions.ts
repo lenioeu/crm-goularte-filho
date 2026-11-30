@@ -299,14 +299,11 @@ export async function enviarArquivoNaConversa(dados: {
  * provisório; o número passa para o cliente, para as próximas mensagens já caírem nele.
  */
 export async function vincularCliente(conversaId: string, clienteId: string): Promise<Resultado> {
-  const { user, papel } = await quemSou();
+  // Com a sessão da própria pessoa (regras do banco valem). O cadastro provisório só é juntado e apagado
+  // pela função do banco juntar_contato_provisorio, que confere se é mesmo provisório: cliente de
+  // verdade só o administrador apaga.
+  const { supabase: db, user, papel } = await quemSou();
   if (!user || !papel) return { erro: "Sem permissão.", ok: null };
-  let db;
-  try {
-    db = supabaseAdmin();
-  } catch (e) {
-    return { erro: falha(e), ok: null };
-  }
   const { data: conv } = await db.from("conversas").select("id, cliente_id").eq("id", conversaId).maybeSingle();
   if (!conv) return { erro: "Conversa não encontrada.", ok: null };
   if (conv.cliente_id === clienteId) return { erro: "A conversa já está com esse cliente.", ok: null };
@@ -317,17 +314,20 @@ export async function vincularCliente(conversaId: string, clienteId: string): Pr
   ]);
   if (!de || !para) return { erro: "Cliente não encontrado.", ok: null };
   const { count: casosDe } = await db.from("casos").select("id", { count: "exact", head: true }).eq("cliente_id", de.id);
-  const provisorio = (de.origem ?? "").toUpperCase() === "WHATSAPP" && !de.pasta_drive_id && !casosDe;
+  let provisorio = (de.origem ?? "").toUpperCase() === "WHATSAPP" && !de.pasta_drive_id && !casosDe;
+  let ficouProvisorio = false;
 
   if (provisorio) {
-    // Junta tudo do cadastro provisório no cliente escolhido
-    for (const tabela of ["conversas", "documentos", "mensagens_agendadas", "tarefas"]) {
-      const { error } = await db.from(tabela).update({ cliente_id: para.id }).eq("cliente_id", de.id);
-      if (error) return { erro: error.message, ok: null };
+    // Junta tudo do cadastro provisório no cliente escolhido e apaga o provisório (no banco, de uma vez)
+    const { error } = await db.rpc("juntar_contato_provisorio", { p_de: de.id, p_para: para.id });
+    if (error) {
+      if (!/administrador/i.test(error.message)) return { erro: error.message, ok: null };
+      // Cadastro que já era de cliente: só liga esta conversa; quem apaga o antigo é o administrador
+      provisorio = false;
+      ficouProvisorio = true;
     }
-    const { error: e1 } = await db.from("clientes").delete().eq("id", de.id);
-    if (e1) return { erro: e1.message, ok: null };
-  } else {
+  }
+  if (!provisorio) {
     const { error } = await db.from("conversas").update({ cliente_id: para.id }).eq("id", conversaId);
     if (error) return { erro: error.message, ok: null };
   }
@@ -341,6 +341,7 @@ export async function vincularCliente(conversaId: string, clienteId: string): Pr
   } else if (para.telefone_whatsapp && de.telefone_whatsapp && para.telefone_whatsapp !== de.telefone_whatsapp) {
     aviso = " Atenção: a ficha dele tem outro WhatsApp; mensagens novas deste número podem abrir um cadastro provisório de novo. Ajuste o número na ficha se for o caso.";
   }
+  if (ficouProvisorio) aviso += ` O cadastro antigo (${de.nome}) continua na lista; só o administrador pode apagá-lo.`;
   revalidatePath("/atendimento");
   revalidatePath("/clientes");
   return { erro: null, ok: `Conversa ligada a ${para.nome}.${provisorio ? " O cadastro provisório foi juntado e apagado." : ""}${aviso}` };

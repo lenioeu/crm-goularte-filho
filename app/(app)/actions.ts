@@ -50,9 +50,10 @@ export async function criarCliente(_: Resultado, f: FormData): Promise<Resultado
 }
 
 export async function criarArea(_: Resultado, f: FormData): Promise<Resultado> {
+  const { supabase, papel } = await quemSou();
+  if (papel !== "administrador") return { erro: "Só o administrador cria áreas.", ok: null };
   const nome = texto(f, "nome");
   if (!nome) return { erro: "Informe o nome da área.", ok: null };
-  const supabase = await supabaseServer();
   const { data: ultima } = await supabase.from("areas").select("ordem_bot").order("ordem_bot", { ascending: false }).limit(1).maybeSingle();
   const { error } = await supabase.from("areas").insert({
     nome,
@@ -66,22 +67,27 @@ export async function criarArea(_: Resultado, f: FormData): Promise<Resultado> {
 }
 
 export async function atualizarMembro(_: Resultado, f: FormData): Promise<Resultado> {
+  const { supabase, user, papel: meuPapel } = await quemSou();
+  if (meuPapel !== "administrador") return { erro: "Só o administrador altera o acesso das pessoas.", ok: null };
   const id = texto(f, "id");
   if (!id) return { erro: "Pessoa não encontrada.", ok: null };
-  const supabase = await supabaseServer();
-  const { error } = await supabase
-    .from("perfis")
-    .update({ papel: texto(f, "papel"), cargo_id: texto(f, "cargo_id"), ativo: f.get("ativo") === "on" })
-    .eq("id", id);
+  const papel = texto(f, "papel");
+  if (!papel || !PAPEIS.includes(papel)) return { erro: "Escolha o tipo de acesso.", ok: null };
+  const ativo = f.get("ativo") === "on";
+  // Para o escritório não ficar sem administrador: ninguém tira o próprio acesso de administrador
+  if (id === user?.id && (papel !== "administrador" || !ativo)) return { erro: "Você não pode tirar o seu próprio acesso de administrador.", ok: null };
+  const { data, error } = await supabase.from("perfis").update({ papel, cargo_id: texto(f, "cargo_id"), ativo }).eq("id", id).select("id");
   if (error) return { erro: traduzirErro(error.message), ok: null };
+  if (!data?.length) return { erro: "Não foi possível salvar. Recarregue a página.", ok: null };
   revalidatePath("/equipe");
   return { erro: null, ok: "Salvo." };
 }
 
 export async function criarCargo(_: Resultado, f: FormData): Promise<Resultado> {
+  const { supabase, papel } = await quemSou();
+  if (papel !== "administrador") return { erro: "Só o administrador cria cargos.", ok: null };
   const nome = texto(f, "nome");
   if (!nome) return { erro: "Informe o nome do cargo.", ok: null };
-  const supabase = await supabaseServer();
   const { error } = await supabase.from("cargos").insert({ nome });
   if (error) return { erro: traduzirErro(error.message), ok: null };
   revalidatePath("/equipe");
