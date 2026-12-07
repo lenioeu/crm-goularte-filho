@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
-import { GOOGLE_ESCOPOS, googleConfigurado } from "@/lib/google";
+import { GOOGLE_ESCOPOS, googleConfigurado, irParaEnderecoOficial } from "@/lib/google";
 import { quemSou } from "@/lib/permissoes";
 
 // Leva o administrador para a tela de autorização do Google.
 export async function GET(request: Request) {
+  const fora = irParaEnderecoOficial(request);
+  if (fora) return fora;
   const origem = new URL(request.url).origin;
   if (!googleConfigurado()) return NextResponse.redirect(`${origem}/integracoes?google=faltam-chaves`);
 

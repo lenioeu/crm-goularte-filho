@@ -1,3 +1,4 @@
+import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 // Acesso ao Google Drive e ao Google Agenda em nome da conta Google do escritório.
@@ -12,6 +13,28 @@ export const GOOGLE_ESCOPOS = [
 
 const PASTA = "application/vnd.google-apps.folder";
 const TZ = "America/Sao_Paulo";
+
+// Endereço oficial do Orion. O Google só aceita voltar para endereços cadastrados no Google Cloud,
+// então as conexões com o Google sempre usam este, por qualquer link que a pessoa tenha entrado
+// (ex.: crm-goularte-filho.vercel.app). Pode ser trocado pela variável SITE_URL na Vercel.
+// Fora da produção (testes, computador local) vale o endereço em uso.
+export const ENDERECO_OFICIAL = "https://crm.goulartefilho.app";
+
+export function enderecoDoGoogle(request: Request) {
+  const origem = new URL(request.url).origin;
+  const configurado = process.env.SITE_URL?.trim().replace(/\/+$/, "");
+  if (configurado) return configurado;
+  return process.env.VERCEL_ENV === "production" ? ENDERECO_OFICIAL : origem;
+}
+
+// Se a pessoa entrou por outro endereço, leva para o mesmo caminho no endereço oficial
+// (lá ela continua logada e o Google aceita a volta). Devolve null se já está no oficial.
+export function irParaEnderecoOficial(request: Request) {
+  const url = new URL(request.url);
+  const oficial = enderecoDoGoogle(request);
+  if (url.origin === oficial) return null;
+  return NextResponse.redirect(`${oficial}${url.pathname}${url.search}`);
+}
 
 export function googleConfigurado() {
   return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET && process.env.SUPABASE_SECRET_KEY);
