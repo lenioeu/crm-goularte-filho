@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server";
-import { googleConfigurado } from "@/lib/google";
+import { googleConfigurado, irParaEnderecoOficial } from "@/lib/google";
 import { conexaoDoUsuario, ESCOPOS, type Recurso } from "@/lib/googleUsuario";
 import { quemSou } from "@/lib/permissoes";
 
 // "Conectar minha Agenda" / "Conectar meu Gmail" (Meu perfil): leva a pessoa para a autorização do Google.
 // Pede também o que ela já tinha ligado, para a autorização nova continuar valendo para tudo.
 export async function GET(request: Request) {
+  const fora = irParaEnderecoOficial(request);
+  if (fora) return fora;
   const url = new URL(request.url);
   const origem = url.origin;
   const recurso = url.searchParams.get("recurso") as Recurso | null;
