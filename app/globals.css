@@ -1026,3 +1026,51 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
   .painel-fechar:hover { background: var(--line); }
   :root[data-painel="aberto"] .painel-fundo { display: block; position: fixed; inset: 0; z-index: 59; background: rgba(0, 0, 0, 0.35); }
 }
+
+/* ---------- Estúdio de conteúdo ---------- */
+.estudio-inicio { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 16px; }
+.estudio-porta { display: flex; flex-direction: column; gap: 6px; text-decoration: none; color: inherit; }
+.estudio-porta:hover { border-color: var(--accent); }
+.estudio-porta span { color: var(--muted); font-size: 14px; }
+.estudio-listas { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.estudio-linha { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); color: inherit; text-decoration: none; }
+.estudio-linha small { display: block; color: var(--muted); font-size: 12px; }
+.esteira-trilha { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0 0 16px; }
+.esteira-trilha button { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 4px 12px; font-size: 13px; color: var(--muted); cursor: pointer; }
+.esteira-trilha .feita button { color: var(--accent); }
+.esteira-trilha .atual button { background: var(--accent); color: var(--accent-ink); border-color: transparent; }
+.esteira-trilha button:disabled { opacity: .5; cursor: default; }
+.esteira-corpo.com-video { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 16px; align-items: start; }
+@media (max-width: 900px) { .esteira-corpo.com-video { grid-template-columns: 1fr; } }
+.esteira-video { position: sticky; top: 12px; }
+.esteira-video video, .estudio-player { width: 100%; max-height: 70vh; border-radius: 10px; background: #000; }
+.esteira-estacao { display: flex; flex-direction: column; gap: 12px; }
+.esteira-estacao h3 { margin: 8px 0 0; font-size: 15px; }
+.esteira-opcoes { display: flex; flex-wrap: wrap; gap: 8px; }
+.esteira-opcoes.col { flex-direction: column; }
+.esteira-opcao { text-align: left; border: 1.5px solid var(--line); background: var(--panel); border-radius: 12px; padding: 10px 14px; cursor: pointer; font: inherit; color: inherit; display: flex; flex-direction: column; gap: 2px; }
+.esteira-opcao small { color: var(--muted); font-size: 12px; }
+.esteira-opcao:hover { border-color: var(--accent); }
+.esteira-opcao.on { border-color: var(--accent); background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--accent); }
+.esteira-simnao { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.esteira-simnao small { display: block; color: var(--muted); font-size: 12px; }
+.esteira-tema { font-size: 18px; padding: 12px; border-radius: 10px; border: 1px solid var(--line); }
+.esteira-sugestoes { display: flex; flex-wrap: wrap; gap: 6px; }
+.esteira-upload input { display: none; }
+.esteira-upload span { display: inline-flex; padding: 14px 18px; border: 2px dashed var(--line); border-radius: 12px; cursor: pointer; }
+.esteira-upload span:hover { border-color: var(--accent); }
+.esteira-lista, .esteira-resumo { padding-left: 18px; margin: 0; display: flex; flex-direction: column; gap: 4px; font-size: 14px; }
+.esteira-lista .linkbtn { margin-left: 8px; }
+.esteira-acoes { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.roteiro-blocos { padding-left: 18px; display: flex; flex-direction: column; gap: 12px; }
+.roteiro-blocos p { margin: 4px 0; }
+.roteiro-blocos small { color: var(--muted); }
+.rb-cab { display: flex; gap: 8px; align-items: center; }
+.prompter { position: fixed; inset: 0; z-index: 100; background: #000; color: #fff; display: flex; flex-direction: column; }
+.prompter-barra { display: flex; gap: 12px; align-items: center; padding: 10px; flex-wrap: wrap; }
+.prompter-area { flex: 1; overflow-y: auto; padding: 40vh 8vw; }
+.prompter-texto { font-size: clamp(28px, 5vw, 56px); line-height: 1.4; white-space: pre-wrap; }
+.barra { height: 10px; background: var(--panel-2); border-radius: 5px; overflow: hidden; }
+.barra span { display: block; height: 100%; background: var(--accent); transition: width .5s; }
+.estudio-final { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+@media (max-width: 900px) { .estudio-final { grid-template-columns: 1fr; } }
