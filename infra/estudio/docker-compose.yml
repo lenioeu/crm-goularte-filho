@@ -1,4 +1,5 @@
-# Editor de vídeo do Estúdio no servidor da Oracle. Fica ligado o tempo todo e pega os pedidos do CRM.
+# Editor de vídeo do Estúdio no servidor da Oracle. Fica ligado o tempo todo, pega os pedidos do CRM
+# e recebe/entrega os vídeos pelo mesmo endereço do WhatsApp (https://<domínio>/estudio).
 services:
   editor:
     build:
@@ -6,8 +7,19 @@ services:
       dockerfile: infra/estudio/Dockerfile
     restart: always
     env_file: .env
+    volumes:
+      - dados:/dados          # vídeos brutos (30 dias) e prontos
+    networks: [whatsapp]      # o Caddy do WhatsApp encaminha /estudio para cá
     # O servidor também roda o WhatsApp: o editor não pode tomar a máquina toda.
     cpus: "3"
     mem_limit: 12g
     logging:
       options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  dados:
+
+networks:
+  whatsapp:
+    external: true
+    name: ${REDE_WHATSAPP:-whatsapp_interna}

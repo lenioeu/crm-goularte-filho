@@ -1,4 +1,12 @@
 {$DOMINIO} {
-	encode gzip
-	reverse_proxy evolution:8080
+	# Estúdio: envio e entrega dos vídeos (editor em infra/estudio). Sem limite de tamanho.
+	handle_path /estudio/* {
+		reverse_proxy editor:8090 {
+			flush_interval -1
+		}
+	}
+	handle {
+		encode gzip
+		reverse_proxy evolution:8080
+	}
 }
