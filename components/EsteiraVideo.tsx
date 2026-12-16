@@ -11,7 +11,7 @@ import {
 
 const ETAPAS = ["Vídeo", "Formato", "Cortes", "Legenda", "Imagens e motions", "Títulos", "Identidade", "Revisar"];
 
-const nomeSeguro = (n: string) => n.normalize("NFD").replace(/[^\w.-]+/g, "_").slice(-80);
+const nomeSeguro = (n: string) => n.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\w.-]+/g, "_").slice(-80);
 
 function Botoes({ lista, valor, escolher }: { lista: Opcao[]; valor: string; escolher: (id: string) => void }) {
   return (
@@ -37,7 +37,7 @@ function SimNao({ rotulo, dica, valor, mudar }: { rotulo: string; dica?: string;
   );
 }
 
-export function EsteiraVideo({ roteiroId }: { roteiroId: string | null }) {
+export function EsteiraVideo({ roteiroId, servidor }: { roteiroId: string | null; servidor: string | null }) {
   const router = useRouter();
   const [etapa, setEtapa] = useState(0);
   const [c, setC] = useState<ConfigVideo>(CONFIG_PADRAO);
@@ -56,20 +56,44 @@ export function EsteiraVideo({ roteiroId }: { roteiroId: string | null }) {
   const muda = <K extends keyof ConfigVideo>(k: K, v: ConfigVideo[K]) => setC((x) => ({ ...x, [k]: v }));
   const avanca = () => setEtapa((e) => e + 1);
 
-  async function enviarArquivo(arq: File, pasta: "brutos" | "imagens") {
+  async function enviarArquivo(arq: File, pasta: "imagens") {
     const caminho = `${pasta}/${crypto.randomUUID()}-${nomeSeguro(arq.name)}`;
     const { error } = await supabaseBrowser().storage.from("estudio").upload(caminho, arq, { contentType: arq.type });
     if (error) throw new Error(/bucket|not found/i.test(error.message) ? "Falta rodar o script supabase/022_estudio.sql no Supabase." : /size|large/i.test(error.message) ? "Arquivo maior que o limite do Supabase (veja Settings › Storage)." : error.message);
     return caminho;
   }
 
+  // O vídeo bruto vai direto para o servidor do escritório (sem o limite de tamanho do Supabase)
+  async function enviarAoServidor(arq: File): Promise<string> {
+    if (!servidor) throw new Error("O endereço do servidor do Estúdio não está configurado (EVOLUTION_URL ou ESTUDIO_URL na Vercel).");
+    const { data } = await supabaseBrowser().auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Sua sessão expirou. Entre de novo.");
+    return new Promise((ok, falha) => {
+      const x = new XMLHttpRequest();
+      x.open("PUT", `${servidor}/enviar?nome=${encodeURIComponent(arq.name)}`);
+      x.setRequestHeader("Authorization", `Bearer ${token}`);
+      x.setRequestHeader("Content-Type", "application/octet-stream");
+      x.upload.onprogress = (e) => e.lengthComputable && setEnviando(`Enviando o vídeo… ${Math.round((e.loaded / e.total) * 100)}%`);
+      x.onload = () => {
+        let j: { caminho?: string; erro?: string } = {};
+        try { j = JSON.parse(x.responseText); } catch {}
+        if (x.status === 200 && j.caminho) ok(j.caminho);
+        else falha(new Error(j.erro || (x.status === 502 ? "O editor do servidor está desligado. Confira no servidor: docker compose ps" : `O servidor respondeu ${x.status}.`)));
+      };
+      x.onerror = () => falha(new Error("Não consegui falar com o servidor do Estúdio. Confira a internet e se o editor está ligado."));
+      x.send(arq);
+    });
+  }
+
   async function escolherVideo(arq: File | undefined) {
     if (!arq) return;
     setErro(null);
+    setBruto(null);
     setPrevia(URL.createObjectURL(arq));
     if (!titulo) setTitulo(arq.name.replace(/\.[^.]+$/, ""));
-    setEnviando("Enviando o vídeo…");
-    try { setBruto(await enviarArquivo(arq, "brutos")); } catch (e) { setErro((e as Error).message); setPrevia(null); }
+    setEnviando("Enviando o vídeo… 0%");
+    try { setBruto(await enviarAoServidor(arq)); } catch (e) { setErro((e as Error).message); setPrevia(null); }
     setEnviando(null);
   }
 
@@ -119,7 +143,8 @@ export function EsteiraVideo({ roteiroId }: { roteiroId: string | null }) {
                 <input type="file" accept="video/*" onChange={(e) => escolherVideo(e.target.files?.[0])} />
                 <span>{bruto ? "Trocar vídeo" : "Escolher o vídeo gravado"}</span>
               </label>
-              {enviando && <p className="dica">{enviando}</p>}
+              {enviando && <p className="dica">{enviando} Não feche esta página até terminar.</p>}
+              {bruto && !enviando && <p className="dica">Vídeo enviado.</p>}
               <div className="field full"><label htmlFor="titulo">Nome do vídeo</label><input id="titulo" value={titulo} onChange={(e) => setTitulo(e.target.value)} /></div>
               <button className="btn primary" disabled={!bruto} onClick={avanca}>Próximo</button>
             </>

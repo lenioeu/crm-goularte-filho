@@ -24,6 +24,8 @@ edita o vídeo com o FFmpeg e devolve o vídeo pronto para o CRM.
 Rode `npm start` e deixe a janela aberta. Enquanto ela estiver aberta, os vídeos pedidos no CRM
 (Estúdio de conteúdo › Editar vídeo) são editados aqui. A página do vídeo no CRM mostra o andamento.
 
+> Este programa também recebe os vídeos brutos e entrega os prontos (porta 8090). No servidor, o Caddy do WhatsApp encaminha `/estudio` para ele.
+
 ## O que ele faz
 
 - Tira silêncios, “ééé”/“hum” e os trechos marcados à mão.

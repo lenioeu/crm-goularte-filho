@@ -20,6 +20,14 @@ fi
 
 
 git -C ../.. pull --ff-only || true
+
+# Rede do WhatsApp (o Caddy dele recebe a internet e encaminha /estudio para o editor)
+REDE=$(docker network ls --format '{{.Name}}' | grep -E '_interna$' | head -1)
+[ -n "$REDE" ] || { echo "Não achei a rede do WhatsApp. O WhatsApp (infra/whatsapp) está ligado?"; exit 1; }
+grep -q '^REDE_WHATSAPP=' .env && sed -i "s/^REDE_WHATSAPP=.*/REDE_WHATSAPP=$REDE/" .env || echo "REDE_WHATSAPP=$REDE" >> .env
+
 docker compose up -d --build
+# Recarrega o Caddy com a rota /estudio
+(cd ../whatsapp && docker compose restart caddy)
 echo
 echo "Pronto. Para acompanhar:  docker compose logs -f editor"

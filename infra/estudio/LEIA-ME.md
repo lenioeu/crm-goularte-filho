@@ -13,6 +13,14 @@ no CRM (Estúdio de conteúdo › Editar vídeo), edita e devolve o vídeo pront
    (Se a pasta do projeto estiver em outro lugar, use esse caminho.)
 3. Rode `bash instalar.sh` e cole as duas chaves quando ele pedir.
 
+## Como os vídeos chegam
+
+O vídeo bruto vai do navegador direto para este servidor, pelo endereço do WhatsApp em `/estudio`
+(o Caddy encaminha para o editor). Não passa pelo Supabase, então não há o limite de 50 MB.
+O vídeo pronto também fica aqui. Os brutos são apagados 30 dias depois do envio; os prontos ficam.
+
+Para ver o espaço usado: `docker system df -v | grep estudio`
+
 ## Logo e fonte
 
 - **Logo:** envie quando quiser pelo CRM, em Estúdio de conteúdo › Logo do escritório. Os próximos vídeos já saem com ele; não precisa mexer no servidor.

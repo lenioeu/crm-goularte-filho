@@ -3,12 +3,13 @@
 // Uso:  npm install   e depois   npm start   (com o arquivo .env preenchido; veja LEIA-ME.md)
 import { createClient } from "@supabase/supabase-js";
 import { createWriteStream, existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, stat } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { editar, extrairAudio } from "./editar.mjs";
+import { PASTA_DADOS, ehDoServidor, iniciarServidor, localDe } from "./servidor.mjs";
 
 const URL_SUPABASE = process.env.SUPABASE_URL || "https://lszpuypfrprorlctctdq.supabase.co";
 const CHAVE = process.env.SUPABASE_SECRET_KEY;
@@ -60,7 +61,9 @@ async function processar(v) {
   const progresso = async (p, mensagem) => { if (p - ultimo >= 3 || mensagem) { ultimo = p; await marcar(v.id, { progresso: Math.round(p), ...(mensagem ? { mensagem } : {}) }); } };
   try {
     await progresso(2, "Baixando o vídeo");
-    const entrada = await baixar(v.bruto_caminho, path.join(pasta, "bruto" + (path.extname(v.bruto_caminho) || ".mp4")));
+    const entrada = ehDoServidor(v.bruto_caminho) ? localDe(v.bruto_caminho)
+      : await baixar(v.bruto_caminho, path.join(pasta, "bruto" + (path.extname(v.bruto_caminho) || ".mp4")));
+    await stat(entrada).catch(() => { throw new Error("O vídeo bruto não está mais no servidor (é apagado 30 dias depois do envio). Envie de novo."); });
 
     let palavras = [];
     let transcricao = v.transcricao;
@@ -96,10 +99,11 @@ async function processar(v) {
       aoProgresso: (p) => progresso(20 + p * 0.72),
     });
 
-    await progresso(93, "Enviando o vídeo pronto");
-    const destino = `finais/${v.id}.mp4`;
-    const { error } = await db.storage.from(BALDE).upload(destino, await readFile(saida), { contentType: "video/mp4", upsert: true });
-    if (error) throw new Error(`não consegui enviar o vídeo pronto: ${error.message}`);
+    // O vídeo pronto fica no servidor (sem o limite de tamanho do Supabase)
+    await progresso(95, "Guardando o vídeo pronto");
+    await mkdir(path.join(PASTA_DADOS, "finais"), { recursive: true });
+    const destino = `servidor:finais/${v.id}.mp4`;
+    await copyFile(saida, localDe(destino));
     await marcar(v.id, { situacao: "pronto", progresso: 100, mensagem: null, final_caminho: destino });
     console.log(`✔ ${v.titulo}`);
   } catch (e) {
@@ -123,6 +127,7 @@ async function proximo() {
   return true;
 }
 
+iniciarServidor(db);
 console.log("Editor do Estúdio ligado. Esperando pedidos… (Ctrl+C para parar)");
 for (;;) {
   const teve = await proximo().catch((e) => { console.error(e.message); return false; });

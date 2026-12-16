@@ -6,8 +6,8 @@ RUN apt-get update \
 WORKDIR /app
 COPY worker/package.json worker/package-lock.json ./
 RUN npm ci --omit=dev
-COPY worker/editar.mjs worker/estudio.mjs ./
+COPY worker/editar.mjs worker/estudio.mjs worker/servidor.mjs ./
 # Fonte aberta e legível (Open Sans, licença livre)
 RUN fc-cache -f
-ENV NODE_ENV=production FONTE="Open Sans"
+ENV NODE_ENV=production FONTE="Open Sans" PASTA_DADOS=/dados PORTA=8090
 CMD ["node", "estudio.mjs"]

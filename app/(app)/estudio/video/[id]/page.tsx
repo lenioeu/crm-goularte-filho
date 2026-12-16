@@ -4,6 +4,7 @@ import { AtualizarSozinho } from "@/components/AtualizarSozinho";
 import { BotaoRefazer } from "@/components/BotaoRefazer";
 import { supabaseServer } from "@/lib/supabase/server";
 import { SITUACAO_VIDEO } from "@/lib/estudio";
+import { linkServidor } from "@/lib/estudioServidor";
 
 export default async function Video({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -11,8 +12,15 @@ export default async function Video({ params }: { params: Promise<{ id: string }
   const { data: v } = await supabase.from("estudio_videos").select("*, estudio_roteiros(roteiro)").eq("id", id).maybeSingle();
   if (!v) notFound();
   const s = SITUACAO_VIDEO[v.situacao] ?? SITUACAO_VIDEO.na_fila;
-  const url = v.final_caminho ? (await supabase.storage.from("estudio").createSignedUrl(v.final_caminho, 3600)).data?.signedUrl : null;
-  const baixar = v.final_caminho ? (await supabase.storage.from("estudio").createSignedUrl(v.final_caminho, 3600, { download: `${v.titulo}.mp4` })).data?.signedUrl : null;
+  let url: string | null | undefined = null, baixar: string | null | undefined = null;
+  if (v.final_caminho?.startsWith("servidor:")) {
+    const token = (await supabase.auth.getSession()).data.session?.access_token ?? "";
+    url = linkServidor(v.final_caminho, token);
+    baixar = linkServidor(v.final_caminho, token, `${v.titulo}.mp4`);
+  } else if (v.final_caminho) {
+    url = (await supabase.storage.from("estudio").createSignedUrl(v.final_caminho, 3600)).data?.signedUrl;
+    baixar = (await supabase.storage.from("estudio").createSignedUrl(v.final_caminho, 3600, { download: `${v.titulo}.mp4` })).data?.signedUrl;
+  }
   const rot = (v.estudio_roteiros as { roteiro?: { legenda_post?: string; hashtags?: string[] } } | null)?.roteiro;
 
   return (
