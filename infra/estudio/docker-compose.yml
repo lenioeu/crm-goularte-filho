@@ -1,0 +1,15 @@
+# Editor de vídeo do Estúdio no servidor da Oracle. Fica ligado o tempo todo e pega os pedidos do CRM.
+services:
+  editor:
+    build:
+      context: ../..
+      dockerfile: infra/estudio/Dockerfile
+    restart: always
+    env_file: .env
+    volumes:
+      - ./marca:/app/marca:ro
+    # O servidor também roda o WhatsApp: o editor não pode tomar a máquina toda.
+    cpus: "3"
+    mem_limit: 12g
+    logging:
+      options: { max-size: "10m", max-file: "3" }

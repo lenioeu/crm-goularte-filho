@@ -1,4 +1,7 @@
-# Editor do Estúdio (roda no seu computador)
+# Editor do Estúdio
+
+> No escritório o editor roda no servidor da Oracle: veja `infra/estudio/LEIA-ME.md`.
+> Este guia serve para rodar num computador comum (teste ou reforço).
 
 O CRM monta o pedido de edição; este programa, ligado no computador do escritório, pega os pedidos,
 edita o vídeo com o FFmpeg e devolve o vídeo pronto para o CRM.
