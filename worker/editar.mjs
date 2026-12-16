@@ -116,10 +116,10 @@ function montarAss(palavras, modo, W, H, fonte) {
  * @param o.palavras [{texto, inicio, fim}] da transcrição (tempos do bruto), ou []
  * @param o.imagens  { [caminho]: arquivo local }
  * @param o.logo     png do logo (opcional)
- * @param o.fonte    nome da fonte (padrão Century Gothic)
+ * @param o.fonte    nome da fonte (padrão Open Sans, aberta)
  */
 export async function editar(o) {
-  const { config: c, palavras = [], imagens = {}, fonte = "Century Gothic", aoProgresso = () => {} } = o;
+  const { config: c, palavras = [], imagens = {}, fonte = "Open Sans", aoProgresso = () => {} } = o;
   const info = await sondar(o.entrada);
   const [W, H] = TAMANHOS[c.formato] ?? TAMANHOS["9:16"];
 

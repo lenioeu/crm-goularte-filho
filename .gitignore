@@ -9,7 +9,3 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 
-# Estúdio: fontes (licença) e logo ficam só no servidor
-infra/estudio/fontes/*
-!infra/estudio/fontes/.gitkeep
-infra/estudio/marca/

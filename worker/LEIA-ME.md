@@ -12,11 +12,11 @@ edita o vídeo com o FFmpeg e devolve o vídeo pronto para o CRM.
 2. Instale o **FFmpeg**:
    - Windows: abra o PowerShell e rode `winget install Gyan.FFmpeg` (depois feche e abra o PowerShell de novo).
    - Mac: `brew install ffmpeg`.
-3. Confira se a fonte **Century Gothic** está instalada no computador.
+3. Instale a fonte **Open Sans** (gratuita: fonts.google.com/specimen/Open+Sans).
 4. Nesta pasta (`worker`), copie `.env.example` para `.env` e preencha:
    - `SUPABASE_SECRET_KEY`: Supabase › Project Settings › API Keys › Secret key.
    - `GROQ_API_KEY`: a mesma chave do Groq que está na Vercel.
-5. Coloque o logo do escritório como `logo.png` nesta pasta (PNG com fundo transparente).
+5. O logo é enviado pelo CRM, em Estúdio de conteúdo › Logo do escritório.
 6. Rode `npm install`.
 
 ## Usar

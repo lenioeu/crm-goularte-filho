@@ -13,8 +13,8 @@ import { editar, extrairAudio } from "./editar.mjs";
 const URL_SUPABASE = process.env.SUPABASE_URL || "https://lszpuypfrprorlctctdq.supabase.co";
 const CHAVE = process.env.SUPABASE_SECRET_KEY;
 const GROQ = (process.env.GROQ_API_KEY ?? "").match(/gsk_[A-Za-z0-9]+/)?.[0];
-const LOGO = process.env.LOGO || path.resolve("logo.png");
-const FONTE = process.env.FONTE || "Century Gothic";
+const LOGO_LOCAL = process.env.LOGO || ""; // opcional: logo num arquivo local (o normal é enviar pelo CRM)
+const FONTE = process.env.FONTE || "Open Sans";
 const PASTA_FONTES = process.env.PASTA_FONTES || "";
 const INTERVALO = 10_000;
 
@@ -80,11 +80,19 @@ async function processar(v) {
     const imagens = {};
     for (const [i, ins] of (c.insercoes ?? []).entries()) imagens[ins.caminho] = await baixar(ins.caminho, path.join(pasta, `img${i}${path.extname(ins.caminho)}`));
 
+    // Logo: o mais recente enviado no CRM (Estúdio › Logo do escritório)
+    let logo = null;
+    if (c.logo) {
+      const { data: marcas } = await db.storage.from(BALDE).list("marca", { sortBy: { column: "created_at", order: "desc" }, limit: 1 });
+      if (marcas?.[0]) logo = await baixar(`marca/${marcas[0].name}`, path.join(pasta, "logo" + path.extname(marcas[0].name)));
+      else if (LOGO_LOCAL && existsSync(LOGO_LOCAL)) logo = LOGO_LOCAL;
+    }
+
     await progresso(20, "Editando");
     const saida = path.join(pasta, "final.mp4");
     await editar({
       entrada, saida, pasta, config: c, palavras, imagens, fonte: FONTE, pastaFontes: PASTA_FONTES,
-      logo: c.logo && existsSync(LOGO) ? LOGO : null,
+      logo,
       aoProgresso: (p) => progresso(20 + p * 0.72),
     });
 
@@ -116,7 +124,6 @@ async function proximo() {
 }
 
 console.log("Editor do Estúdio ligado. Esperando pedidos… (Ctrl+C para parar)");
-if (!existsSync(LOGO)) console.log(`Aviso: não achei o logo em ${LOGO}. Os vídeos sairão sem logo.`);
 for (;;) {
   const teve = await proximo().catch((e) => { console.error(e.message); return false; });
   if (!teve) await new Promise((r) => setTimeout(r, INTERVALO));

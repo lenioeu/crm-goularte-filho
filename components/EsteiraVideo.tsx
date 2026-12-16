@@ -195,7 +195,7 @@ export function EsteiraVideo({ roteiroId }: { roteiroId: string | null }) {
           {etapa === 6 && (
             <>
               <h2>Identidade do escritório</h2>
-              <SimNao rotulo="Logo no canto?" valor={c.logo} mudar={(v) => muda("logo", v)} />
+              <SimNao rotulo="Logo no canto?" dica="usa o logo enviado em Estúdio › Logo do escritório; sem logo enviado, o vídeo sai sem" valor={c.logo} mudar={(v) => muda("logo", v)} />
               <div className="field full"><label htmlFor="obs">Algum pedido a mais? (opcional)</label><textarea id="obs" rows={3} value={c.pedido ?? ""} onChange={(e) => muda("pedido", e.target.value)} /></div>
               <button className="btn primary" onClick={avanca}>Próximo</button>
             </>
