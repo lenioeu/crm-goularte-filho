@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import { SITUACAO_VIDEO } from "@/lib/estudio";
+import { LogoEstudio } from "@/components/LogoEstudio";
 
 export default async function Estudio() {
   const supabase = await supabaseServer();
@@ -31,6 +32,8 @@ export default async function Estudio() {
           <span>Envie o vídeo gravado e monte a edição estação por estação.</span>
         </Link>
       </div>
+
+      <LogoEstudio />
 
       <div className="estudio-listas">
         <section className="card">

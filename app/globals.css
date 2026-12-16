@@ -1074,3 +1074,7 @@ kbd { font-family: var(--f-mono); font-size: 11px; border: 1px solid var(--line-
 .barra span { display: block; height: 100%; background: var(--accent); transition: width .5s; }
 .estudio-final { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
 @media (max-width: 900px) { .estudio-final { grid-template-columns: 1fr; } }
+.estudio-logo { margin-bottom: 16px; }
+.estudio-logo-corpo { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.estudio-logo-previa { width: 140px; height: 90px; border-radius: 10px; border: 1px dashed var(--line); display: grid; place-items: center; background: repeating-conic-gradient(var(--panel-2) 0 25%, var(--panel) 0 50%) 0 0 / 16px 16px; color: var(--muted); font-size: 13px; }
+.estudio-logo-previa img { max-width: 90%; max-height: 80%; object-fit: contain; }

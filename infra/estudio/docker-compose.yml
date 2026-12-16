@@ -6,8 +6,6 @@ services:
       dockerfile: infra/estudio/Dockerfile
     restart: always
     env_file: .env
-    volumes:
-      - ./marca:/app/marca:ro
     # O servidor também roda o WhatsApp: o editor não pode tomar a máquina toda.
     cpus: "3"
     mem_limit: 12g

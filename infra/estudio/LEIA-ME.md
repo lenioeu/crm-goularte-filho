@@ -11,19 +11,12 @@ no CRM (Estúdio de conteúdo › Editar vídeo), edita e devolve o vídeo pront
    cd ~/crm-goularte-filho && git pull && cd infra/estudio
    ```
    (Se a pasta do projeto estiver em outro lugar, use esse caminho.)
-3. Coloque o logo e a fonte (veja abaixo).
-4. Rode `bash instalar.sh` e cole as duas chaves quando ele pedir.
+3. Rode `bash instalar.sh` e cole as duas chaves quando ele pedir.
 
 ## Logo e fonte
 
-Do seu computador, envie para o servidor (troque `IP` pelo endereço do servidor):
-
-```bash
-scp logo.png ubuntu@IP:~/crm-goularte-filho/infra/estudio/marca/logo.png
-scp "C:\Windows\Fonts\GOTHIC.TTF" "C:\Windows\Fonts\GOTHICB.TTF" ubuntu@IP:~/crm-goularte-filho/infra/estudio/fontes/
-```
-
-Depois rode `bash instalar.sh` de novo para o editor usar a fonte.
+- **Logo:** envie quando quiser pelo CRM, em Estúdio de conteúdo › Logo do escritório. Os próximos vídeos já saem com ele; não precisa mexer no servidor.
+- **Fonte:** Open Sans, aberta e gratuita, já vem instalada no editor.
 
 ## No dia a dia
 
@@ -31,4 +24,4 @@ Depois rode `bash instalar.sh` de novo para o editor usar a fonte.
 - Atualizar depois de mudanças no CRM: `bash instalar.sh`
 - Parar: `docker compose down`
 
-As fontes e o `.env` ficam só no servidor e nunca vão para o GitHub.
+O `.env` fica só no servidor e nunca vão para o GitHub.
