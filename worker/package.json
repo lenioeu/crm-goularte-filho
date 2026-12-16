@@ -1,0 +1,13 @@
+{
+  "name": "estudio-editor",
+  "private": true,
+  "type": "module",
+  "description": "Editor de vídeo do Estúdio do CRM: roda no computador do escritório.",
+  "scripts": {
+    "start": "node --env-file=.env estudio.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.117.2"
+  },
+  "engines": { "node": ">=20.6" }
+}

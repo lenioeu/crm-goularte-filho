@@ -1,0 +1,45 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { AtualizarSozinho } from "@/components/AtualizarSozinho";
+import { BotaoRefazer } from "@/components/BotaoRefazer";
+import { supabaseServer } from "@/lib/supabase/server";
+import { SITUACAO_VIDEO } from "@/lib/estudio";
+
+export default async function Video({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const supabase = await supabaseServer();
+  const { data: v } = await supabase.from("estudio_videos").select("*, estudio_roteiros(roteiro)").eq("id", id).maybeSingle();
+  if (!v) notFound();
+  const s = SITUACAO_VIDEO[v.situacao] ?? SITUACAO_VIDEO.na_fila;
+  const url = v.final_caminho ? (await supabase.storage.from("estudio").createSignedUrl(v.final_caminho, 3600)).data?.signedUrl : null;
+  const baixar = v.final_caminho ? (await supabase.storage.from("estudio").createSignedUrl(v.final_caminho, 3600, { download: `${v.titulo}.mp4` })).data?.signedUrl : null;
+  const rot = (v.estudio_roteiros as { roteiro?: { legenda_post?: string; hashtags?: string[] } } | null)?.roteiro;
+
+  return (
+    <div className="view">
+      {(v.situacao === "na_fila" || v.situacao === "processando") && <AtualizarSozinho segundos={5} />}
+      <div className="vhead">
+        <div>
+          <h1>{v.titulo}</h1>
+          <p><span className={"chip " + s.cor}>{s.rotulo}</span> {v.mensagem}</p>
+        </div>
+        <Link className="btn" href="/estudio">Voltar ao estúdio</Link>
+      </div>
+
+      {v.situacao === "na_fila" && <div className="card"><p>Esperando o computador do escritório pegar o pedido. Se demorar, confira se o editor está ligado (pasta <code>worker</code>).</p></div>}
+      {v.situacao === "processando" && <div className="card"><div className="barra"><span style={{ width: `${v.progresso}%` }} /></div><p className="dica">{v.progresso}% · {v.mensagem}</p></div>}
+      {v.situacao === "erro" && <div className="aviso erro">Não foi possível editar: {v.mensagem}</div>}
+
+      {url && (
+        <div className="estudio-final">
+          <div className="card"><video src={url} controls playsInline className="estudio-player" /></div>
+          <div className="card">
+            {baixar && <a className="btn primary" href={baixar}>Baixar vídeo</a>}
+            {rot?.legenda_post && (<><h3>Legenda do post</h3><p style={{ whiteSpace: "pre-wrap" }}>{rot.legenda_post}</p><p className="dica">{(rot.hashtags ?? []).map((h) => "#" + h.replace(/^#/, "")).join(" ")}</p></>)}
+          </div>
+        </div>
+      )}
+      {(v.situacao === "pronto" || v.situacao === "erro") && <div style={{ marginTop: 16 }}><BotaoRefazer id={v.id} /></div>}
+    </div>
+  );
+}
