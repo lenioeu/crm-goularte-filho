@@ -26,7 +26,7 @@ export default async function Video({ params }: { params: Promise<{ id: string }
         <Link className="btn" href="/estudio">Voltar ao estúdio</Link>
       </div>
 
-      {v.situacao === "na_fila" && <div className="card"><p>Esperando o computador do escritório pegar o pedido. Se demorar, confira se o editor está ligado (pasta <code>worker</code>).</p></div>}
+      {v.situacao === "na_fila" && <div className="card"><p>Esperando o editor (servidor da Oracle) pegar o pedido. Se demorar, confira no servidor: <code>docker compose logs editor</code>.</p></div>}
       {v.situacao === "processando" && <div className="card"><div className="barra"><span style={{ width: `${v.progresso}%` }} /></div><p className="dica">{v.progresso}% · {v.mensagem}</p></div>}
       {v.situacao === "erro" && <div className="aviso erro">Não foi possível editar: {v.mensagem}</div>}
 
